@@ -6,7 +6,10 @@ enum Log {
     private static let url = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
         .appending(path: "Logs/MacScreenAdditions.log")
 
+    private static let isTesting = NSClassFromString("XCTestCase") != nil
+
     static func write(_ text: String) {
+        guard !isTesting else { return }
         let line = "\(Date().formatted(.iso8601)) \(text)\n"
         queue.async {
             if let file = try? FileHandle(forWritingTo: url) {

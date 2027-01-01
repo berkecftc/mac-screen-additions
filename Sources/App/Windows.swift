@@ -48,11 +48,7 @@ enum WindowMover {
         let resizable = element.isSettable(kAXSizeAttribute)
         let desired = PlacementCalculator.map(frame, from: window.display, to: target, resizable: resizable)
 
-        // Boyut, pencerenin o an bulunduğu ekrana göre kırpılabilir; yeni ekrana geçince yeniden verilir.
-        for _ in 0..<2 {
-            element.set(position: desired.origin)
-            if resizable { element.set(size: desired.size) }
-        }
+        place(element, desired, resizable: resizable)
         // En küçük boyutu olan pencereler istenenden büyük kalabilir.
         guard var placed = element.frame else { return .gone }
         let inside = PlacementCalculator.keepInside(placed, target.workArea)
@@ -76,6 +72,22 @@ enum WindowMover {
         }
     }
 
+    // Uygulama yeni ekrana geçtiğini ancak olaylarını işleyince fark eder; o ana kadar boyutu eski ekrana göre kırpar.
+    // Bu yüzden istenen yer tutana ya da sonuç artık değişmeyene (en küçük boyut gibi) kadar yeniden denenir.
+    private static func place(_ element: AXElement, _ desired: CGRect, resizable: Bool) {
+        var last: CGRect?, unchanged = 0
+        waitUntil(1, every: 0.05) {
+            element.set(position: desired.origin)
+            if resizable { element.set(size: desired.size) }
+            guard let frame = element.frame else { return true }
+            unchanged = frame == last ? unchanged + 1 : 0
+            last = frame
+            let fits = abs(frame.minX - desired.minX) <= 1 && abs(frame.minY - desired.minY) <= 1
+                && (!resizable || abs(frame.width - desired.width) <= 1 && abs(frame.height - desired.height) <= 1)
+            return fits || unchanged >= 4
+        }
+    }
+
     // Tam ekrandan çıkış canlandırması sürerken verilen konum geçersiz kalır.
     private static func settle(_ element: AXElement) {
         var last = element.frame
@@ -92,7 +104,9 @@ func waitUntil(_ seconds: TimeInterval, every interval: TimeInterval = 0.03, _ c
     let end = ProcessInfo.processInfo.systemUptime + seconds
     repeat {
         if condition() { return true }
-        Thread.sleep(forTimeInterval: interval)
+        // Ana iş parçacığında (testler) olaylar işlenmeye devam etmeli.
+        if Thread.isMainThread { RunLoop.main.run(until: Date() + interval) }
+        else { Thread.sleep(forTimeInterval: interval) }
     } while ProcessInfo.processInfo.systemUptime < end
     return condition()
 }

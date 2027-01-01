@@ -24,14 +24,14 @@ Tek ekranla denemek için ekranın iki yarısını ayrı ekran sayan mod:
 
 ## İki ekranla deneme listesi
 
-Şimdiye kadar yalnızca yukarıdaki modla denendi. Gerçek ikinci ekranda uygulamayı argümansız aç (açıksa önce menü
-çubuğundaki simgeden `Çıkış`) ve şunlara bak:
+İkinci ekran bağlıyken uygulamayı argümansız aç (açıksa önce menü çubuğundaki simgeden `Çıkış`). İşaretliler 1512×982
+dahili ve 2560×1440 harici ekranla denendi:
 
-- [ ] Simge durumu `Etkin`; `(iki ekran taklidi)` yazmamalı
-- [ ] Diğer ekrandaki tek pencere Dock'un olduğu ekrana geliyor
-- [ ] `Tümünü getir` birden fazla pencereyi sırayı koruyarak getiriyor
+- [x] Simge durumu `Etkin`; `(iki ekran taklidi)` yazmamalı
+- [x] Diğer ekrandaki tek pencere Dock'un olduğu ekrana geliyor
+- [x] `Tümünü getir` birden fazla pencereyi sırayı koruyarak getiriyor
 - [ ] Dock öbür ekrandayken ters yönde de çalışıyor
-- [ ] Farklı çözünürlükte boyut oranlanıyor, pencere ekrandan taşmıyor
+- [x] Farklı çözünürlükte boyut oranlanıyor, pencere ekrandan taşmıyor
 - [ ] Tam ekran ve küçültülmüş pencereler taşınıyor
 - [ ] Dock yandayken ve otomatik gizlenirken panel doğru yerde
 
@@ -39,7 +39,8 @@ Tek ekranla denemek için ekranın iki yarısını ayrı ekran sayan mod:
 
     swift test
 
-`AppTests` masaüstünde kısa süreli pencereler açar; izin istemez.
+`AppTests` masaüstünde kısa süreli pencereler açar; izin istemez. İki ekran arasındaki taşıma testi, ikinci ekran bağlı
+değilse atlanır.
 
 ## Sınırlar
 

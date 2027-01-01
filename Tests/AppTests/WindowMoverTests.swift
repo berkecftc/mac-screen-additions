@@ -53,4 +53,26 @@ final class WindowMoverTests: XCTestCase {
         let order = NSWindow.windowNumbers(options: [])?.map(\.intValue) ?? []
         XCTAssertLessThan(try XCTUnwrap(order.firstIndex(of: front.windowNumber)), try XCTUnwrap(order.firstIndex(of: back.windowNumber)))
     }
+
+    /// İki gerçek ekran ister; farklı çözünürlük ve ölçek arasında gidip gelir.
+    func testMovesBetweenRealDisplays() throws {
+        let displays = Displays.current()
+        try XCTSkipIf(displays.count < 2, "İkinci ekran bağlı değil")
+        let (window, _, _) = try openWindow([.titled, .resizable, .miniaturizable])
+        for (from, to) in [(displays[0], displays[1]), (displays[1], displays[0])] {
+            let start = CGRect(x: from.workArea.minX + from.workArea.width / 4, y: from.workArea.minY + from.workArea.height / 4,
+                               width: (from.workArea.width / 2).rounded(), height: (from.workArea.height / 2).rounded())
+            window.setFrame(Displays.flip(start), display: true)
+            RunLoop.main.run(until: Date() + 0.3)
+            let info = try XCTUnwrap(WindowCatalog.windows(of: .current, on: displays).first { $0.display.id == from.id })
+            XCTAssertEqual(WindowMover.move(info, to: to), .moved)
+
+            let moved = Displays.flip(window.frame), area = to.workArea
+            XCTAssertTrue(area.contains(moved))
+            XCTAssertEqual(moved.width, area.width / 2, accuracy: 2)
+            XCTAssertEqual(moved.height, area.height / 2, accuracy: 2)
+            XCTAssertEqual(moved.minX, area.minX + area.width / 4, accuracy: 2)
+            XCTAssertEqual(moved.minY, area.minY + area.height / 4, accuracy: 2)
+        }
+    }
 }
