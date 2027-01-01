@@ -10,7 +10,10 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS"
 cp "$(swift build -c release --show-bin-path)/MacScreenAdditions" "$app/Contents/MacOS/"
 cp Resources/Info.plist "$app/Contents/"
-identity=-
-[ -f .sign-identity ] && identity=$(cat .sign-identity)
-codesign --force --sign "$identity" "$app"
+if [ -f .sign-identity ]; then
+    # Güçlendirilmiş çalışma modu ve zaman damgası, Apple onayı (notarization) için de gereklidir.
+    codesign --force --options runtime --timestamp --sign "$(cat .sign-identity)" "$app"
+else
+    codesign --force --sign - "$app"
+fi
 echo "$app"

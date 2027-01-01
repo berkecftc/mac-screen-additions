@@ -56,20 +56,25 @@ open dist/MacScreenAdditions.app
 İlk açılışta **Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik** bölümünden izin ver. Uygulama izni kendiliğinden
 algılar, yeniden açman gerekmez.
 
+> [!NOTE]
+> macOS 27.3'te bu sayfanın adı **Sistem ve Uygulama Korumasını Geçersiz Kılma**. Sol menüdeki "Erişilebilirlik" başka
+> bir sayfadır.
+
 <details>
 <summary><b>İznin her derlemede sıfırlanmasını önle</b></summary>
 
 <br>
 
-Varsayılan imza geçicidir, bu yüzden her derlemeden sonra izin yeniden istenir. Apple Development sertifikan varsa SHA-1
-değerini bul:
+Varsayılan imza geçicidir, bu yüzden her derlemeden sonra izin yeniden istenir. Apple Development veya Developer ID
+Application sertifikan varsa SHA-1 değerini bul:
 
 ```bash
 security find-identity -v -p codesigning
 ```
 
 Değeri proje klasöründeki `.sign-identity` dosyasına yaz. `build.sh` sonraki derlemelerde bu sertifikayı kullanır; dosya
-Git'e eklenmez.
+Git'e eklenmez. Sertifikayı değiştirirsen izni bir kez daha vermen gerekir: uygulamayı izin listesinden **−** ile
+sil, sonra yeniden ekle.
 
 </details>
 
