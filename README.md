@@ -32,8 +32,9 @@ dahili ve 2560×1440 harici ekranla denendi:
 - [x] `Tümünü getir` birden fazla pencereyi sırayı koruyarak getiriyor
 - [ ] Dock öbür ekrandayken ters yönde de çalışıyor
 - [x] Farklı çözünürlükte boyut oranlanıyor, pencere ekrandan taşmıyor
-- [ ] Tam ekran ve küçültülmüş pencereler taşınıyor
-- [ ] Dock yandayken ve otomatik gizlenirken panel doğru yerde
+- [x] Tam ekran pencere taşınıyor
+- [ ] Küçültülmüş pencere taşınıyor
+- [x] Dock soldayken, sağdayken ve otomatik gizlenirken panel doğru yerde
 
 ## Testler
 
