@@ -1,0 +1,4 @@
+.build/
+dist/
+.sign-identity
+.DS_Store
