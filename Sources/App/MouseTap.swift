@@ -14,6 +14,7 @@ final class MouseTap {
 
     private let lock = NSLock()
     private var _hotArea: HotArea?
+    private var _isEnabled = true
     private var swallowsNextUp = false
     private var port: CFMachPort?
 
@@ -21,6 +22,15 @@ final class MouseTap {
     var hotArea: HotArea? {
         get { lock.withLock { _hotArea } }
         set { lock.withLock { _hotArea = newValue } }
+    }
+
+    /// Kapalıyken fare olayları uygulamaya hiç gelmez.
+    var isEnabled: Bool {
+        get { lock.withLock { _isEnabled } }
+        set {
+            lock.withLock { _isEnabled = newValue }
+            if let port { CGEvent.tapEnable(tap: port, enable: newValue) }
+        }
     }
 
     func start() -> Bool {
@@ -34,6 +44,7 @@ final class MouseTap {
                                            eventsOfInterest: mask, callback: callback,
                                            userInfo: Unmanaged.passUnretained(self).toOpaque()) else { return false }
         self.port = port
+        CGEvent.tapEnable(tap: port, enable: isEnabled)
         // Ayrı iş parçacığı: arayüz meşgulken fare takılmasın.
         let thread = Thread {
             CFRunLoopAddSource(CFRunLoopGetCurrent(), CFMachPortCreateRunLoopSource(nil, port, 0), .commonModes)
@@ -46,6 +57,8 @@ final class MouseTap {
 
     /// Olay yutulacaksa true.
     func handle(_ type: CGEventType, _ event: CGEvent) -> Bool {
+        // Kapatma da sisteme "devre dışı" olayı yollatır; o zaman yeniden açılmamalı.
+        guard isEnabled else { return false }
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
             if let port { CGEvent.tapEnable(tap: port, enable: true) }

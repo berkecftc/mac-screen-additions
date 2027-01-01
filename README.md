@@ -7,6 +7,11 @@ varsa adları listelenir (en fazla 8), en altta `Tümünü getir` bulunur.
 Fikir ve davranış, Windows için yazılmış
 [multiple-screen-additions](https://github.com/rusenorcun/multiple-screen-additions) projesinden gelir.
 
+Menü çubuğundaki simgede iki seçenek vardır:
+
+- `Etkin`: kapatınca uygulama açık kalır ama tıklamaları izlemez; simge soluk görünür.
+- `Girişte başlat`: Mac'te oturum açılınca uygulamayı başlatır. Uygulamayı başka klasöre taşırsan kapatıp yeniden aç.
+
 ## Derleme ve çalıştırma
 
 Gerekenler: macOS 14 veya üstü, Xcode.
@@ -27,7 +32,7 @@ Tek ekranla denemek için ekranın iki yarısını ayrı ekran sayan mod:
 İkinci ekran bağlıyken uygulamayı argümansız aç (açıksa önce menü çubuğundaki simgeden `Çıkış`). İşaretliler 1512×982
 dahili ve 2560×1440 harici ekranla denendi:
 
-- [x] Simge durumu `Etkin`; `(iki ekran taklidi)` yazmamalı
+- [x] Simgenin menüsünde `İki ekran taklidi` yazmamalı
 - [x] Diğer ekrandaki tek pencere Dock'un olduğu ekrana geliyor
 - [x] `Tümünü getir` birden fazla pencereyi sırayı koruyarak getiriyor
 - [ ] Dock öbür ekrandayken ters yönde de çalışıyor
@@ -47,6 +52,5 @@ değilse atlanır.
 
 - Başka masaüstündeki (Space) pencereler listelenmeyebilir.
 - Dock menüsü basılı tutarak açılırsa panel çıkmaz.
-- Ayarlar ve otomatik başlatma henüz yok.
 
 Günlük: `~/Library/Logs/MacScreenAdditions.log`.

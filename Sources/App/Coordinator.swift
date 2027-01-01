@@ -34,6 +34,11 @@ final class Coordinator {
         return tap.start()
     }
 
+    func setEnabled(_ enabled: Bool) {
+        tap.isEnabled = enabled
+        if !enabled { _ = advance() } // Açık panel kapanır.
+    }
+
     private func advance() -> Int { lock.withLock { generation += 1; return generation } }
     private func isCurrent(_ value: Int) -> Bool { lock.withLock { generation == value } }
 

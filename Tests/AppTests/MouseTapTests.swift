@@ -44,4 +44,14 @@ final class MouseTapTests: XCTestCase {
         XCTAssertTrue(tap.handle(.leftMouseUp, event(.leftMouseUp, 120)))
         XCTAssertNotNil(tap.hotArea)
     }
+
+    func testDisabledTapIgnoresClicks() {
+        let tap = MouseTap()
+        tap.rightClicked = { _ in XCTFail("Kapalıyken bildirilmemeli") }
+        tap.rowClicked = { _ in XCTFail("Kapalıyken bildirilmemeli") }
+        tap.hotArea = area
+        tap.isEnabled = false
+        XCTAssertFalse(tap.handle(.rightMouseDown, event(.rightMouseDown, 200)))
+        XCTAssertFalse(tap.handle(.leftMouseDown, event(.leftMouseDown, 50)))
+    }
 }

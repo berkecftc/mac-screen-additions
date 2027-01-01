@@ -3,9 +3,9 @@ import AppKit
 @main
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private let options = Options()
     private let coordinator = Coordinator()
-    private let status = NSMenuItem(title: "Erişilebilirlik izni bekleniyor", action: nil, keyEquivalent: "")
-    private let openSettings = NSMenuItem(title: "Erişilebilirlik Ayarlarını Aç", action: #selector(openAccessibility), keyEquivalent: "")
+    private lazy var statusMenu = StatusMenu(options: options, loginItem: SystemLoginItem())
     private var statusItem: NSStatusItem?
     private var permissionTimer: Timer?
 
@@ -18,14 +18,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let menu = NSMenu()
-        openSettings.target = self
-        menu.items = [status, openSettings, .separator(),
-                      NSMenuItem(title: "Çıkış", action: #selector(NSApplication.terminate), keyEquivalent: "q")]
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.image = NSImage(systemSymbolName: "rectangle.on.rectangle", accessibilityDescription: "Mac Screen Additions")
-        item.menu = menu
+        item.menu = statusMenu.menu
         statusItem = item
+        statusMenu.enabledChanged = { [weak self] in self?.apply(enabled: $0) }
+        apply(enabled: options.isEnabled)
 
         let prompt = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
         Log.write("başladı, izin: \(AXIsProcessTrustedWithOptions(prompt)), iki ekran taklidi: \(Displays.simulatesTwo)")
@@ -36,16 +34,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    private func apply(enabled: Bool) {
+        coordinator.setEnabled(enabled)
+        statusItem?.button?.appearsDisabled = !enabled
+        Log.write(enabled ? "etkin" : "devre dışı")
+    }
+
     private func startIfAllowed() -> Bool {
         guard AXIsProcessTrusted(), coordinator.start() else { return false }
         permissionTimer?.invalidate()
-        status.title = Displays.simulatesTwo ? "Etkin (iki ekran taklidi)" : "Etkin"
-        openSettings.isHidden = true
-        Log.write("etkin")
+        statusMenu.permissionGranted()
+        Log.write("izin algılandı")
         return true
-    }
-
-    @objc private func openAccessibility() {
-        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
     }
 }
