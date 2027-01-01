@@ -147,8 +147,3 @@ open dist/MacScreenAdditions.app --args --simulate-two-screens
 - [ ] Oturum açılınca kendiliğinden başlama
 
 </details>
-
-## Teşekkür
-
-Fikir ve davranış, Windows 11 için yazılmış
-[multiple-screen-additions](https://github.com/rusenorcun/multiple-screen-additions) projesinden gelir.
