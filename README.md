@@ -88,12 +88,11 @@ Menü çubuğundaki simgede iki seçenek vardır:
 ## Nasıl çalışır?
 
 ```mermaid
-flowchart LR
-    A[Dock ikonuna<br>sağ tık] --> B[İkonun<br>uygulamasını bul]
-    B --> C{Başka ekranda<br>penceresi var mı?}
-    C -- Hayır --> D[Menü değişmez]
-    C -- Evet --> E[Paneli menünün<br>yanında göster]
-    E --> F[Pencereyi oranla,<br>taşı ve öne getir]
+flowchart TB
+    A[Dock ikonuna sağ tık] --> B{Uygulamanın başka<br>ekranda penceresi var mı?}
+    B -- Evet --> C[Paneli menünün yanında göster]
+    B -- Hayır --> D[Menü değişmez]
+    C --> E[Pencereyi oranla, taşı ve öne getir]
 ```
 
 macOS, başka uygulamaların Dock menüsüne satır eklemeye izin vermez. Bu yüzden satırlar menüye bitişik, ayrı bir panelde
